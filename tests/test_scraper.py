@@ -315,28 +315,28 @@ def test_devalue_page_without_payload():
 
 
 # ---------- dirk parser ----------
-def _dirk_offer(offer_id=1, name="Hollandse spruiten", price=0.89, normal=1.89,
-                sign="ACTIE_\n ", products=None) -> dict:
-    return {"offerId": offer_id, "headerText": name + " ", "packaging": None,
-            "offerPrice": price, "normalPrice": normal, "textPriceSign": sign,
-            "startDate": "2026-11-18T00:00:00.000Z", "endDate": "2026-11-24T23:59:00.000Z",
-            "products": products if products is not None else [None]}
+def _dirk_offer(offer_id="1", name="Hollandse spruiten", price=0.89, normal=1.89,
+                articles=None) -> dict:
+    return {"offerId": offer_id, "description": name + " ", "packagingDescription": "Per zak.",
+            "bannerText": None, "actionPrice": price, "minPrice": normal, "maxPrice": 0,
+            "disclaimerStartDate": "2026-11-18", "disclaimerEndDate": "2026-11-24",
+            "articles": articles if articles is not None else []}
 
 
-def _dirk_product(product_id=4535, packaging="750 g", price=0.89, normal=1.89) -> dict:
+def _dirk_article(product_id=4535, packaging="750 g", price=0.89, normal=1.89) -> dict:
     return {"productId": product_id, "offerPrice": price, "normalPrice": normal,
-            "productInformation": {"productId": product_id, "headerText": "Spruiten",
-                                   "packaging": packaging, "image": f"artikelen/{product_id}.png"}}
+            "productInformation": {"headerText": "Spruiten", "packaging": packaging,
+                                   "image": f"artikelen/{product_id}.png"}}
 
 
 def _dirk_page(*sections: list, links: str = "") -> str:
-    state = {"data": {"offers-currentOffers": [{"currentOffers": s} for s in sections]}}
+    state = {"data": {"offers-currentOffers": [{"name": "Groente", "offers": s} for s in sections]}}
     return nuxt_page(state, before=links)
 
 
 def test_dirk_single_product_offer():
     link = '<a href="/boodschappen/groente/1%20de%20beste%20spruiten/4535">'
-    page = _dirk_page([_dirk_offer(products=[_dirk_product()])], links=link)
+    page = _dirk_page([_dirk_offer(articles=[_dirk_article()])], links=link)
     [sprouts] = dirk.parse_html(page)
     assert sprouts.store == "dirk" and sprouts.name == "Hollandse spruiten"
     assert (sprouts.price, sprouts.old_price) == (0.89, 1.89)
@@ -349,27 +349,30 @@ def test_dirk_single_product_offer():
 
 def test_dirk_uses_product_price_that_belongs_to_its_pack():
     offer = _dirk_offer(name="Hollandse witlof", price=0.99, normal=1.15,
-                        products=[_dirk_product(packaging="1 kg", price=1.98, normal=2.30)])
+                        articles=[_dirk_article(packaging="1 kg", price=1.98, normal=2.30)])
     [chicory] = dirk.parse_html(_dirk_page([offer]))
     assert (chicory.price, chicory.quantity_text) == (1.98, "1 kg")
 
 
 def test_dirk_offer_with_several_pack_sizes_has_no_quantity():
-    offer = _dirk_offer(products=[_dirk_product(1, "250 g"), _dirk_product(2, "500 g")])
+    offer = _dirk_offer(articles=[_dirk_article(1, "250 g"), _dirk_article(2, "500 g")])
     [mixed] = dirk.parse_html(_dirk_page([offer]))
     assert mixed.quantity_text is None and mixed.image is None
     assert mixed.price == 0.89  # the offer's own price
     assert mixed.url == "https://www.dirk.nl/aanbiedingen"
 
 
+def test_dirk_offer_with_regular_price_range_uses_lowest():
+    offer = _dirk_offer(name="Hak groente", price=0.89, normal=1.85,
+                        articles=[_dirk_article(1, "355 g"), _dirk_article(2, "340 g")])
+    offer["maxPrice"] = 2.85
+    [hak] = dirk.parse_html(_dirk_page([offer]))
+    assert (hak.price, hak.old_price) == (0.89, 1.85)
+
+
 def test_dirk_offer_without_products_keeps_offer_price():
     [kiwis] = dirk.parse_html(_dirk_page([_dirk_offer(name="Groene kiwi's", price=3.49, normal=0)]))
     assert (kiwis.price, kiwis.old_price, kiwis.quantity_text) == (3.49, None, None)
-
-
-def test_dirk_weekend_sign_is_a_note():
-    [offer] = dirk.parse_html(_dirk_page([_dirk_offer(sign="VR, ZA & ZO_actie")]))
-    assert offer.extras == {"note": "VR, ZA & ZO"}
 
 
 def test_dirk_offer_in_two_sections_is_kept_once():
@@ -669,9 +672,9 @@ def test_aldi_frozen_seal_marks_offer_frozen():
 
 
 def test_dirk_frozen_department_marks_offer_frozen():
-    product = _dirk_product()
+    product = _dirk_article()
     product["productInformation"]["department"] = "Diepvries"
-    [offer] = dirk.parse_html(_dirk_page([_dirk_offer(name="Friet", products=[product])]))
+    [offer] = dirk.parse_html(_dirk_page([_dirk_offer(name="Friet", articles=[product])]))
     assert offer.is_frozen is True
 
 
