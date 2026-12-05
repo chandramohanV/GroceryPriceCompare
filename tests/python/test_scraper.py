@@ -168,6 +168,7 @@ def test_enrich_percent_not_double_counted():
     ("Philadelphia Light", "Kaas"),
     # ...and look-alikes that must stay out
     ("Kania Knoflooksaus Turkse stijl", None),
+    ("Pita shoarma of kaas-jalapeno", None),          # a filled-pita snack
     ("AH Tonijnsalade", None),
     ("AH Tomatensoep verspakket", None),
     ("Curryworst in pittige curry-ketchup", None),

@@ -202,8 +202,8 @@ _EXCLUDE_PRODUCE = {
 _EXCLUDE_NOT_ANIMAL = {
     "vega", "vegan", "vegetarisch", "vegetarische", "plantaardig", "plantaardige", "salade",
 }
-# Ready-made meat products: cold cuts, filled schnitzels, potato dishes
-_EXCLUDE_PREPARED_MEAT = {"gebraden", "cordon", "aardappel"}
+# Ready-made meat products: cold cuts, filled schnitzels, potato dishes, filled pitas
+_EXCLUDE_PREPARED_MEAT = {"gebraden", "cordon", "aardappel", "pita"}
 # Extra exclusions per category, on top of EXCLUDE_ALWAYS.
 EXCLUDE_BY_CATEGORY: dict[str, set[str]] = {
     "fruit": _EXCLUDE_PRODUCE,
