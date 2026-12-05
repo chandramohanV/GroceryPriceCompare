@@ -25,7 +25,8 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
                           "evelina", "tasty red", "red prince", "rode boskoop"]),
     "Peren": ("fruit", ["peer", "peren", "conference", "doyenne", "gieser wildeman", "stoofperen"]),
     "Bananen": ("fruit", ["banaan", "bananen"]),
-    "Sinaasappels": ("fruit", ["sinaasappel", "sinaasappels", "handsinaasappels", "perssinaasappels"]),
+    "Sinaasappels": ("fruit", ["sinaasappel", "sinaasappels", "sinaasappelen", "handsinaasappels",
+                                "handsinaasappelen", "perssinaasappels", "perssinaasappelen"]),
     "Mandarijnen": ("fruit", ["mandarijn", "mandarijnen", "clementine", "clementines", "nectarijn mandarijn"]),
     "Citroenen": ("fruit", ["citroen", "citroenen"]),
     "Limoenen": ("fruit", ["limoen", "limoenen"]),
@@ -45,7 +46,7 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     "Pruimen": ("fruit", ["pruim", "pruimen"]),
     "Kersen": ("fruit", ["kers", "kersen"]),
     "Passievrucht": ("fruit", ["passievrucht", "passievruchten"]),
-    "Kaki": ("fruit", ["kaki", "sharonfruit", "persimmon"]),
+    "Kaki": ("fruit", ["kaki", "kakifruit", "sharonfruit", "persimmon"]),
     # --- groente ---
     "Zoete aardappels": ("groente", ["zoete aardappel", "zoete aardappels", "zoete aardappelen", "bataat"]),
     "Aardappels": ("groente", ["aardappel", "aardappels", "aardappelen", "krieltjes", "kruimige aardappelen"]),

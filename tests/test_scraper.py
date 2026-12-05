@@ -122,6 +122,8 @@ def test_enrich_percent_not_double_counted():
     ("Roomboter amandelstaaf", None),               # pastry
     ("Gemengd gehakt gekruid", "Gehakt"),
     # Dirk look-alikes
+    ("Grote kakifruit", "Kaki"),                     # Dirk's name for kaki
+    ("Perssinaasappelen", "Sinaasappels"),           # the "-appelen" plural
     ("Actimel drink aardbei", None),
     ("Bakker van der Akker Kaas-ui bollen", None),   # bread rolls
 ])
