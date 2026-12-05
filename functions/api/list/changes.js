@@ -1,0 +1,10 @@
+// Cloudflare Pages Function at /api/list/changes: applies a page's queued edits.
+// Body: { changes: [{ type: "add", item } | { type: "done", id, done } | { type: "remove", id } | { type: "clearDone" }] }.
+import { applyChanges } from "../../../lib/lists.js";
+import { readJson, respond } from "../../../lib/session.js";
+
+export async function onRequestPost({ request, env, data }) {
+  const input = await readJson(request);
+  if (!input.ok) return input.response;
+  return respond(await applyChanges(env.LISTS, env.USERS, data.username, input.body?.changes));
+}

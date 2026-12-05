@@ -71,10 +71,20 @@
       toBuy.length ? `Still to buy: about ${eur(total)} for ${toBuy.length} offer(s)` : "";
   }
 
+  // Where the list lives, who shares it, and any invitation waiting for an answer.
+  function whereSaved() {
+    const household = user.household;
+    if (!user.username) return "Kept in this browser only. Sign in to save it and share it with your household.";
+    if (household?.invitations.length) {
+      return `${household.invitations[0].invitedBy} invited you to share their list. Press Share to answer.`;
+    }
+    const others = (household?.members || []).map((m) => m.username).filter((name) => name !== user.username);
+    if (others.length) return `Shared with ${others.join(", ")}. Everyone's changes show up within a few seconds.`;
+    return `Saved to your account (${user.username}), on every device you sign in on.`;
+  }
+
   function renderWhereSaved() {
-    document.getElementById("list-saved").textContent = user.username
-      ? `Saved to your account (${user.username}), on every device you sign in on.`
-      : "Kept in this browser only. Sign in to save it to your account.";
+    document.getElementById("list-saved").textContent = whereSaved();
   }
 
   function show({ saveError } = {}) {
@@ -112,6 +122,11 @@
     input.focus();
   });
   document.getElementById("list-clear").addEventListener("click", () => user.clearDone());
+  // Sharing is managed in the account dialog (share.js); signed out, it opens on the sign-in form.
+  document.getElementById("list-share").addEventListener("click", () => {
+    dialog.close();
+    document.getElementById("account-btn").click();
+  });
   document.getElementById("list-btn").addEventListener("click", () => dialog.showModal());
   dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
 

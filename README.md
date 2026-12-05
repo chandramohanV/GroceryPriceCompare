@@ -55,6 +55,15 @@ Anyone can use the grocery list without an account; it is then kept in that brow
 With an account, the list and preferences (chosen stores, theme, language) are saved on the
 site and appear on every device where you sign in.
 
+**Sharing the list.** Each household shares one list. Open **Share** in the grocery list (or
+your account) and invite someone by their username; they get **Join** or **Decline** in their
+own list and account. Joining moves their items onto your list. Everyone on it can add, tick and
+remove items; edits are sent as small changes, so two people editing at once don't undo each
+other, and open pages pick up the others' changes within about 5 seconds. The owner can remove
+people or cancel invitations; members can leave (and get an empty list of their own). Lists live
+in the `grocery-lists` D1 database (`migrations/`); preferences stay in the `USERS` KV namespace.
+An account's list from before sharing existed moves into the database the first time it is opened.
+
 **Creating users.** Sign-up is invite-only:
 
 1. Choose an invite code once and save it on Cloudflare (redeploy afterwards so it takes effect):
@@ -75,7 +84,8 @@ To stop new sign-ups, change the invite code; existing accounts keep working. Pa
 stored as salted PBKDF2 hashes; after 10 wrong passwords an account is locked for 15 minutes.
 To remove an account, delete its `user:<name>` and `data:<name>` keys, and its
 `google:<id>` key if it signs in with Google, from the `USERS` KV namespace in the Cloudflare
-dashboard (Workers & Pages → KV).
+dashboard (Workers & Pages → KV), and its list membership with
+`npx wrangler d1 execute grocery-lists --remote --command "DELETE FROM members WHERE username = '<name>'"`.
 
 ## Ask Claude about the offers (MCP)
 
@@ -103,6 +113,7 @@ One-time setup, already done for `grocerypricecompare.pages.dev`:
 |---|---|---|
 | KV namespace `OFFERS` | Cloudflare | `npx wrangler kv namespace create OFFERS` (id in `wrangler.toml`) |
 | KV namespace `USERS` (accounts) | Cloudflare | `npx wrangler kv namespace create USERS` (id in `wrangler.toml`) |
+| D1 database `grocery-lists` (shared lists) | Cloudflare | `npx wrangler d1 create grocery-lists` (id in `wrangler.toml`), then `npx wrangler d1 migrations apply grocery-lists --remote` (again after adding a migration) |
 | `INVITE_CODE` secret (sign-up) | Cloudflare | `npx wrangler pages secret put INVITE_CODE` |
 | Google OAuth client (Sign in with Google) | Google Cloud | Google Auth Platform → Clients → Web application, with the two redirect URIs above; Branding needs the home page, `grocerypricecompare.pages.dev` as authorised domain and `/privacy.html` as privacy policy |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` secrets | Cloudflare | `npx wrangler pages secret put GOOGLE_CLIENT_ID` (and `GOOGLE_CLIENT_SECRET`) |
@@ -130,9 +141,9 @@ One-time setup, already done for `grocerypricecompare.pages.dev`:
 | `scraper/upload.py` | Entry point for the upload form (runs in Pyodide): AH into this week's or next week's offers. |
 | `scraper/publish.py` | Daily refresh: moves started offers from next week into this week, scrapes Lidl, Aldi, Dirk, Jumbo and AH, splits them into both weeks and saves both back. A store with nothing for next week keeps its earlier next-week offers (so next week's AH upload stays). |
 | `scraper/run.py` | Local run: scrapes all stores and writes `data/offers.json`, `data/offers-next.json` and `data/history/`. |
-| `functions/api/` | Cloudflare Pages Functions: `offers.js` (read/save this week's offers in KV, next week's with `?week=next`), `run.js` (Run button), `account/` (sign-up, login, logout, saved list), `auth/google/` (Sign in with Google: start, callback, finish) and `next-week.js` (legacy: next week's AH upload as held before Nov 2026; the daily refresh moves it into next week's offers once). `functions/mcp.js` is the MCP server at `/mcp`. |
-| `lib/` | Code shared by the Functions: `password.js` (update password), `offers.js` (upload shape checks), `accounts.js` (accounts, sessions, saved data, Google-linked accounts; storage passed in so it is testable), `google-auth.js` (the Google sign-in protocol), `result.js` (ok/fail results), `session.js` (cookies, redirects, JSON bodies), `mcp.js` (MCP protocol and tools) and `offer-queries.js` (the MCP tools' answers). |
-| `site/` | Static website (plain HTML/CSS/JS, Material Design 3 styling, no build step). `style.css` holds the layout and design tokens; `modern.css`, loaded after it, reskins the site and only overrides styles. `state.js` keeps each person's preferences and list (browser or account), `list.js` the list panel, `account.js` the sign-in dialog, `theme.js` the light/dark button. `update.html` is the owner's page with `run.js` (Run now) and `upload.js` (AH bonus upload); `offers-data.js` loads the offers for both pages. |
+| `functions/api/` | Cloudflare Pages Functions: `offers.js` (read/save this week's offers in KV, next week's with `?week=next`), `run.js` (Run button), `account/` (sign-up, login, logout, saved list), `auth/google/` (Sign in with Google: start, callback, finish), `list/` (the shared list: state, changes, members, invitations; `_middleware.js` checks the sign-in) and `next-week.js` (legacy: next week's AH upload as held before Nov 2026; the daily refresh moves it into next week's offers once). `functions/mcp.js` is the MCP server at `/mcp`. |
+| `lib/` | Code shared by the Functions: `password.js` (update password), `offers.js` (upload shape checks), `accounts.js` (accounts, sessions, saved data, Google-linked accounts; storage passed in so it is testable), `google-auth.js` (the Google sign-in protocol), `lists.js` (shared lists in D1; database passed in), `result.js` (ok/fail results), `session.js` (cookies, redirects, JSON bodies), `mcp.js` (MCP protocol and tools) and `offer-queries.js` (the MCP tools' answers). |
+| `site/` | Static website (plain HTML/CSS/JS, Material Design 3 styling, no build step). `style.css` holds the layout and design tokens; `modern.css`, loaded after it, reskins the site and only overrides styles. `state.js` keeps each person's preferences and list (browser or account), `shared-list.js` syncs a signed-in list with the server, `api.js` makes the API requests, `list.js` the list panel, `share.js` the Share panel, `account.js` the sign-in dialog, `theme.js` the light/dark button. `update.html` is the owner's page with `run.js` (Run now) and `upload.js` (AH bonus upload); `offers-data.js` loads the offers for both pages. |
 
 **Comparison rule:** for each product, offers are compared on the effective price per kg (or per
 piece when sold per piece), using the lowest price you can get, including free loyalty programmes.
@@ -157,7 +168,8 @@ The plain local server has no `/api`, so saving uploads, Run now and accounts on
 Cloudflare. To test those locally: `python tools/build_site.py`, put `UPLOAD_PASSWORD=...` and
 `INVITE_CODE=...` (and `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...` for Google sign-in)
 in `.dev.vars`, then `npx wrangler pages dev` (it serves `_site/`, so rebuild
-after changing `site/`).
+after changing `site/`). For the shared list, apply the migrations to the local database first:
+`npx wrangler d1 migrations apply grocery-lists --local`.
 
 ## Adding a store
 

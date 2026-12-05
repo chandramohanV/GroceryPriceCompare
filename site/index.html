@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="modern.css">
   <script src="stores.js"></script>
+  <script src="api.js"></script>
+  <script src="shared-list.js"></script>
   <script src="state.js"></script>
 </head>
 <body>
@@ -112,7 +114,8 @@
         <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
     </header>
-    <p id="list-saved" class="small"></p>
+    <p class="small"><span id="list-saved"></span>
+      <button id="list-share" class="link" type="button">Share</button></p>
     <form id="list-add" class="list-add">
       <label class="field item">
         <span class="material-symbols-outlined" aria-hidden="true">add</span>
@@ -207,6 +210,20 @@
 
     <div id="signed-in" class="stack" hidden>
       <p>Signed in as <strong id="signed-in-name"></strong>. Your list, stores and theme are saved to this account.</p>
+      <section id="share-panel" class="stack" aria-labelledby="share-title" hidden>
+        <h3 id="share-title" class="small-h">Share your list</h3>
+        <div id="share-invitations" class="stack"></div>
+        <ul id="share-people" class="share-people"></ul>
+        <form id="share-form" class="share-form">
+          <label class="field"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            <input name="username" required autocomplete="off" placeholder="Their username"
+              aria-label="Username of the person to invite"></label>
+          <button class="btn tonal" type="submit">Invite</button>
+        </form>
+        <p id="share-hint" class="small">Everyone on the list can add and tick items; changes show up for
+          the others within a few seconds.</p>
+        <p id="share-message" class="small message" aria-live="polite"></p>
+      </section>
       <button id="sign-out" class="btn tonal" type="button">
         <span class="material-symbols-outlined" aria-hidden="true">logout</span>Sign out
       </button>
@@ -229,5 +246,6 @@
   <script src="theme.js"></script>
   <script src="list.js"></script>
   <script src="account.js"></script>
+  <script src="share.js"></script>
 </body>
 </html>

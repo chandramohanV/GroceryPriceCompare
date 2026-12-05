@@ -1,7 +1,8 @@
 // Each person's preferences (stores, theme, language) and grocery list.
-// Signed out, they live in this browser only; signed in, they are saved to the
-// person's account (functions/api/account/). Loaded in <head> so the chosen
-// theme applies before the page is drawn. Other scripts use window.userState.
+// Signed out, they live in this browser only. Signed in, preferences are saved to the person's
+// account (functions/api/account/) and the list is their household's shared list (shared-list.js).
+// Loaded in <head> after api.js and shared-list.js, so the chosen theme applies before the page is
+// drawn. Other scripts use window.userState.
 window.userState = (() => {
   "use strict";
 
@@ -9,12 +10,15 @@ window.userState = (() => {
   const LEGACY_LANG_KEY = "lang"; // where app.js used to keep the language choice
   const API = "/api/account";
   const GOOGLE_FINISH = "/api/auth/google/finish";
-  const SAVE_DELAY_MS = 600; // batch quick changes (ticking several items) into one save
+  const SAVE_DELAY_MS = 600; // collect quick preference changes into one save
   const THEMES = ["auto", "light", "dark"];
+  const call = window.apiCall;
+  const sharedList = window.sharedList;
 
   const listeners = new Set();
   let username = null;
   let data = readLocal();
+  let household = null; // { role, members, invited, invitations } of the shared list, when signed in
   let saveTimer = null;
 
   // ---------- browser storage (can be blocked, e.g. private windows) ----------
@@ -40,78 +44,89 @@ window.userState = (() => {
   }
 
   // ---------- server ----------
-  async function call(url, options = {}) {
-    const resp = await fetch(url, {
-      ...options,
-      headers: options.body ? { "Content-Type": "application/json" } : {},
-      credentials: "same-origin",
-    });
-    const body = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(body.message || `The server answered HTTP ${resp.status}.`);
-    return body;
-  }
-
   const request = (path, options) => call(API + path, options);
 
-  function saveToAccount() {
+  function savePrefs() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      request("/data", { method: "PUT", body: JSON.stringify(data) })
+      request("/data", { method: "PUT", body: JSON.stringify({ prefs: data.prefs }) })
         .catch((e) => notify({ saveError: e.message }));
     }, SAVE_DELAY_MS);
   }
 
   // ---------- changes ----------
   function notify(extra = {}) {
-    for (const listener of listeners) listener({ username, data, ...extra });
+    for (const listener of listeners) listener({ username, data, household, ...extra });
   }
 
-  function commit(next) {
-    data = next;
+  function setPrefs(changes) {
+    data = { ...data, prefs: { ...data.prefs, ...changes } };
     applyTheme();
-    if (username) saveToAccount(); else writeLocal(data);
+    if (username) savePrefs(); else writeLocal(data);
     notify();
   }
 
-  const setPrefs = (changes) => commit({ ...data, prefs: { ...data.prefs, ...changes } });
-  const setList = (list) => commit({ ...data, list });
+  // Shows the edit right away; signed in, it is also sent to the shared list as a small change.
+  function changeList(list, change) {
+    data = { ...data, list };
+    if (username) sharedList.queueChange(change); else writeLocal(data);
+    notify();
+  }
 
   function addItem(item) {
-    if (data.list.some((i) => i.id === item.id)) return;
-    setList([...data.list, { ...item, done: false }]);
+    if (hasItem(item.id)) return;
+    const added = { ...item, done: false };
+    changeList([...data.list, added], { type: "add", item: added });
+  }
+
+  function toggleItem(id) {
+    const item = data.list.find((i) => i.id === id);
+    if (!item) return;
+    const done = !item.done;
+    changeList(data.list.map((i) => (i.id === id ? { ...i, done } : i)), { type: "done", id, done });
   }
 
   const hasItem = (id) => data.list.some((i) => i.id === id);
-  const removeItem = (id) => setList(data.list.filter((i) => i.id !== id));
-  const toggleItem = (id) => setList(data.list.map((i) => (i.id === id ? { ...i, done: !i.done } : i)));
-  const clearDone = () => setList(data.list.filter((i) => !i.done));
+  const removeItem = (id) => changeList(data.list.filter((i) => i.id !== id), { type: "remove", id });
+  const clearDone = () => changeList(data.list.filter((i) => !i.done), { type: "clearDone" });
+
+  // ---------- shared list ----------
+  function showSharedList(state) {
+    const { items, role, members, invited, invitations } = state;
+    data = { ...data, list: items };
+    household = { role, members, invited, invitations };
+    notify();
+  }
 
   // ---------- accounts ----------
-  // The list made before signing in is added to the account's list, so nothing is lost.
+  // The list made before signing in is added to the shared list, so nothing is lost.
   function adoptAccount(name, saved) {
     const local = data;
-    const savedIds = new Set(saved.list.map((i) => i.id));
     username = name;
     writeLocal({ prefs: local.prefs, list: [] });
-    const merged = {
-      prefs: { ...local.prefs, ...saved.prefs },
-      list: [...saved.list, ...local.list.filter((i) => !savedIds.has(i.id))],
-    };
-    if (merged.list.length !== saved.list.length) commit(merged);
-    else { data = merged; applyTheme(); notify(); }
+    data = { prefs: { ...local.prefs, ...saved.prefs }, list: local.list };
+    applyTheme();
+    if (JSON.stringify(data.prefs) !== JSON.stringify(saved.prefs || {})) savePrefs();
+    sharedList.start({ onState: showSharedList, onError: (message) => notify({ saveError: message }) });
+    local.list.forEach((item) => sharedList.queueChange({ type: "add", item }));
+    notify();
+  }
+
+  async function signInWith(signedIn) {
+    const { data: saved } = await request("/data");
+    adoptAccount(signedIn, saved);
   }
 
   async function signIn(name, password) {
     const { username: signedIn } = await request("/login", {
       method: "POST", body: JSON.stringify({ username: name, password }) });
-    const { data: saved } = await request("/data");
-    adoptAccount(signedIn, saved);
+    await signInWith(signedIn);
   }
 
   async function signUp(name, password, invite) {
     const { username: created } = await request("/signup", {
       method: "POST", body: JSON.stringify({ username: name, password, invite }) });
-    adoptAccount(created, { prefs: {}, list: [] });
+    adoptAccount(created, { prefs: {} });
   }
 
   // After a first Google sign-in: the Google email and a suggested username for the finish form.
@@ -120,14 +135,15 @@ window.userState = (() => {
   /** Finishes a first Google sign-in: { mode: "create", username, invite } or { mode: "link", username, password }. */
   async function finishGoogle(fields) {
     const { username: signedIn } = await call(GOOGLE_FINISH, { method: "POST", body: JSON.stringify(fields) });
-    const { data: saved } = await request("/data");
-    adoptAccount(signedIn, saved);
+    await signInWith(signedIn);
   }
 
   async function signOut() {
     clearTimeout(saveTimer);
+    sharedList.stop();
     await request("/logout", { method: "POST" }).catch(() => { /* the cookie expires anyway */ });
     username = null;
+    household = null;
     data = readLocal();
     applyTheme();
     notify();
@@ -149,9 +165,13 @@ window.userState = (() => {
     get username() { return username; },
     get prefs() { return data.prefs; },
     get list() { return data.list; },
+    get household() { return household; },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     setPrefs, addItem, hasItem, removeItem, toggleItem, clearDone,
     signIn, signUp, signOut, restore, googleSignUpInfo, finishGoogle,
+    invite: sharedList.invite,
+    removeMember: sharedList.remove,
+    answerInvitation: sharedList.answerInvitation,
     THEMES,
   };
 })();

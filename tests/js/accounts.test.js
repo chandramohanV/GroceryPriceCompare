@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
 import {
-  checkLogin, createAccount, endSession, loadUserData, passwordProblem, saveUserData,
-  sessionUser, startSession, userDataProblem, usernameProblem,
+  checkLogin, createAccount, endSession, listItemProblem, loadUserData, passwordProblem, saveUserData,
+  sessionUser, startSession, takeSavedList, userDataProblem, usernameProblem,
 } from "../../lib/accounts.js";
 import { readJson, sessionToken, withSessionCookie } from "../../lib/session.js";
 import { memoryKv } from "./memory-kv.js";
@@ -115,39 +115,48 @@ describe("sessions", () => {
   });
 });
 
-describe("saved list and preferences", () => {
+describe("saved preferences", () => {
   test("round trip", async () => {
     const kv = memoryKv();
-    assert.deepEqual(await saveUserData(kv, "sam", validData()), { ok: true });
-    assert.deepEqual(await loadUserData(kv, "sam"), validData());
+    assert.deepEqual(await saveUserData(kv, "sam", { prefs: validData().prefs }), { ok: true });
+    assert.deepEqual(await loadUserData(kv, "sam"), { prefs: validData().prefs });
   });
 
   test("a new account starts empty", async () => {
-    assert.deepEqual(await loadUserData(memoryKv(), "sam"), { prefs: {}, list: [] });
+    assert.deepEqual(await loadUserData(memoryKv(), "sam"), { prefs: {} });
   });
 
-  test("unknown fields are not stored", async () => {
+  test("a list sent by an old page and unknown fields are not stored", async () => {
     const kv = memoryKv();
     await saveUserData(kv, "sam", { ...validData(), extra: "x" });
-    assert.equal(JSON.parse(kv.values.get("data:sam")).extra, undefined);
+    assert.deepEqual(JSON.parse(kv.values.get("data:sam")), { prefs: validData().prefs });
+  });
+
+  test("a list saved before lists were shared is handed over once, keeping the preferences", async () => {
+    const kv = memoryKv();
+    kv.values.set("data:sam", JSON.stringify(validData()));
+    await saveUserData(kv, "sam", { prefs: { theme: "light" } });
+    assert.deepEqual(await takeSavedList(kv, "sam"), validData().list);
+    assert.deepEqual(await takeSavedList(kv, "sam"), []);
+    assert.deepEqual(await loadUserData(kv, "sam"), { prefs: { theme: "light" } });
   });
 
   test("rejects bad shapes with a reason", () => {
     const cases = [
       null,
-      { prefs: {}, list: "milk" },
-      { prefs: { theme: "neon" }, list: [] },
-      { prefs: { stores: ["LIDL!"] }, list: [] },
-      { prefs: {}, list: [{ id: "1", text: "Milk" }] },               // no done flag
-      { prefs: {}, list: [{ id: "1", text: "", done: false }] },
-      { prefs: {}, list: [{ id: "1", text: "Milk", done: false, price: "cheap" }] },
+      { prefs: { theme: "neon" } },
+      { prefs: { stores: ["LIDL!"] } },
+      { prefs: { lang: "fr" } },
+      { prefs: "dark" },
     ];
     for (const data of cases) assert.ok(userDataProblem(data), JSON.stringify(data));
   });
 
-  test("limits the list length", () => {
-    const list = Array.from({ length: 301 }, (_, i) => ({ id: `own:${i}`, text: "x", done: false }));
-    assert.match(userDataProblem({ prefs: {}, list }), /300/);
+  test("checks list items", () => {
+    assert.equal(listItemProblem({ id: "1", text: "Milk", done: false }), null);
+    assert.ok(listItemProblem({ id: "1", text: "Milk" }));                       // no done flag
+    assert.ok(listItemProblem({ id: "1", text: "", done: false }));
+    assert.ok(listItemProblem({ id: "1", text: "Milk", done: false, price: "cheap" }));
   });
 });
 

@@ -457,3 +457,15 @@ kbd {
 .prose h3 { margin: 20px 0 4px; font: var(--type-title-medium); }
 .prose ul { padding-left: 20px; }
 .prose a { color: var(--md-primary); }
+
+/* ---------- Sharing the list (account dialog) ---------- */
+.share-people { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.share-person { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.share-person .who { min-width: 0; overflow-wrap: anywhere; }
+.share-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-form .field { flex: 1 1 180px; }
+/* A light card, so its Join and Decline buttons keep their usual look in both themes. */
+.share-invite { padding: 12px; border: 1px solid var(--md-outline-variant); border-radius: var(--shape-m);
+  background: var(--md-surface-container-highest); color: var(--md-on-surface); }
+.share-invite p { margin: 0 0 8px; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
