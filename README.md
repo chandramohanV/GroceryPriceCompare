@@ -60,13 +60,22 @@ site and appear on every device where you sign in.
 1. Choose an invite code once and save it on Cloudflare (redeploy afterwards so it takes effect):
    `npx wrangler pages secret put INVITE_CODE`
 2. Give the code to each person who should get an account.
-3. They open the site, press **Sign in** → **Create an account**, and pick their own username
-   and password (at least 8 characters) and enter the invite code.
+3. They open the site, press **Sign in** and either **Continue with Google** or **Create an
+   account** with a username and password (at least 8 characters). Both ask for the invite code.
+
+**Sign in with Google.** The first time someone continues with Google, they pick a username
+and enter the invite code, or connect the account they already have by signing in with its
+password once. After that, Continue with Google is enough. The site keeps only the Google
+account ID and email address (see `site/privacy.html`). It needs the `GOOGLE_CLIENT_ID` and
+`GOOGLE_CLIENT_SECRET` secrets from a Google Cloud OAuth client (Web application) whose
+redirect URIs are `https://grocerypricecompare.pages.dev/api/auth/google/callback` and, for
+`wrangler pages dev`, `http://localhost:8788/api/auth/google/callback`.
 
 To stop new sign-ups, change the invite code; existing accounts keep working. Passwords are
 stored as salted PBKDF2 hashes; after 10 wrong passwords an account is locked for 15 minutes.
-To remove an account, delete its `user:<name>` and `data:<name>` keys from the `USERS` KV
-namespace in the Cloudflare dashboard (Workers & Pages → KV).
+To remove an account, delete its `user:<name>` and `data:<name>` keys, and its
+`google:<id>` key if it signs in with Google, from the `USERS` KV namespace in the Cloudflare
+dashboard (Workers & Pages → KV).
 
 ## Ask Claude about the offers (MCP)
 
@@ -95,6 +104,8 @@ One-time setup, already done for `grocerypricecompare.pages.dev`:
 | KV namespace `OFFERS` | Cloudflare | `npx wrangler kv namespace create OFFERS` (id in `wrangler.toml`) |
 | KV namespace `USERS` (accounts) | Cloudflare | `npx wrangler kv namespace create USERS` (id in `wrangler.toml`) |
 | `INVITE_CODE` secret (sign-up) | Cloudflare | `npx wrangler pages secret put INVITE_CODE` |
+| Google OAuth client (Sign in with Google) | Google Cloud | Google Auth Platform → Clients → Web application, with the two redirect URIs above; Branding needs the home page, `grocerypricecompare.pages.dev` as authorised domain and `/privacy.html` as privacy policy |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` secrets | Cloudflare | `npx wrangler pages secret put GOOGLE_CLIENT_ID` (and `GOOGLE_CLIENT_SECRET`) |
 | `UPLOAD_PASSWORD` secret | Cloudflare | `npx wrangler pages secret put UPLOAD_PASSWORD` |
 | `GITHUB_TOKEN` secret (Run button) | Cloudflare | fine-grained token for this repo with **Actions: read and write**, then `npx wrangler pages secret put GITHUB_TOKEN` |
 | `UPLOAD_PASSWORD` secret | GitHub repo | `gh secret set UPLOAD_PASSWORD` (same value) |
@@ -119,8 +130,8 @@ One-time setup, already done for `grocerypricecompare.pages.dev`:
 | `scraper/upload.py` | Entry point for the upload form (runs in Pyodide): AH into this week's or next week's offers. |
 | `scraper/publish.py` | Daily refresh: moves started offers from next week into this week, scrapes Lidl, Aldi, Dirk, Jumbo and AH, splits them into both weeks and saves both back. A store with nothing for next week keeps its earlier next-week offers (so next week's AH upload stays). |
 | `scraper/run.py` | Local run: scrapes all stores and writes `data/offers.json`, `data/offers-next.json` and `data/history/`. |
-| `functions/api/` | Cloudflare Pages Functions: `offers.js` (read/save this week's offers in KV, next week's with `?week=next`), `run.js` (Run button), `account/` (sign-up, login, logout, saved list) and `next-week.js` (legacy: next week's AH upload as held before Nov 2026; the daily refresh moves it into next week's offers once). `functions/mcp.js` is the MCP server at `/mcp`. |
-| `lib/` | Code shared by the Functions: `password.js` (update password), `offers.js` (upload shape checks), `accounts.js` (accounts, sessions, saved data; storage passed in so it is testable), `session.js` (cookies, JSON bodies), `mcp.js` (MCP protocol and tools) and `offer-queries.js` (the MCP tools' answers). |
+| `functions/api/` | Cloudflare Pages Functions: `offers.js` (read/save this week's offers in KV, next week's with `?week=next`), `run.js` (Run button), `account/` (sign-up, login, logout, saved list), `auth/google/` (Sign in with Google: start, callback, finish) and `next-week.js` (legacy: next week's AH upload as held before Nov 2026; the daily refresh moves it into next week's offers once). `functions/mcp.js` is the MCP server at `/mcp`. |
+| `lib/` | Code shared by the Functions: `password.js` (update password), `offers.js` (upload shape checks), `accounts.js` (accounts, sessions, saved data, Google-linked accounts; storage passed in so it is testable), `google-auth.js` (the Google sign-in protocol), `result.js` (ok/fail results), `session.js` (cookies, redirects, JSON bodies), `mcp.js` (MCP protocol and tools) and `offer-queries.js` (the MCP tools' answers). |
 | `site/` | Static website (plain HTML/CSS/JS, Material Design 3 styling, no build step). `style.css` holds the layout and design tokens; `modern.css`, loaded after it, reskins the site and only overrides styles. `state.js` keeps each person's preferences and list (browser or account), `list.js` the list panel, `account.js` the sign-in dialog, `theme.js` the light/dark button. `update.html` is the owner's page with `run.js` (Run now) and `upload.js` (AH bonus upload); `offers-data.js` loads the offers for both pages. |
 
 **Comparison rule:** for each product, offers are compared on the effective price per kg (or per
@@ -144,7 +155,8 @@ python -m http.server 8000                       # then open http://localhost:80
 
 The plain local server has no `/api`, so saving uploads, Run now and accounts only work on
 Cloudflare. To test those locally: `python tools/build_site.py`, put `UPLOAD_PASSWORD=...` and
-`INVITE_CODE=...` in `.dev.vars`, then `npx wrangler pages dev` (it serves `_site/`, so rebuild
+`INVITE_CODE=...` (and `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...` for Google sign-in)
+in `.dev.vars`, then `npx wrangler pages dev` (it serves `_site/`, so rebuild
 after changing `site/`).
 
 ## Adding a store

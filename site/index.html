@@ -101,6 +101,7 @@
         Nederlands to see them exactly as the store writes them. Always check the store before you go; this
         page is not affiliated with AH, Lidl, Aldi, Dirk or Jumbo.</p>
       <p id="updated"></p>
+      <p><a href="privacy">Privacy</a></p>
     </footer>
   </main>
 
@@ -147,6 +148,11 @@
 
     <form id="signin-form" class="stack">
       <p class="small">Sign in to keep your grocery list, stores and theme on every device.</p>
+      <a class="btn outlined google-btn" href="/api/auth/google/start">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </a>
+      <p class="or small" aria-hidden="true">or</p>
       <label class="field"><span class="material-symbols-outlined" aria-hidden="true">person</span>
         <input name="username" required autocomplete="username" placeholder="Username" aria-label="Username"></label>
       <label class="field"><span class="material-symbols-outlined" aria-hidden="true">key</span>
@@ -158,6 +164,11 @@
 
     <form id="signup-form" class="stack" hidden>
       <p class="small">You need the invite code from the person who runs this site.</p>
+      <a class="btn outlined google-btn" href="/api/auth/google/start">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </a>
+      <p class="or small" aria-hidden="true">or</p>
       <label class="field"><span class="material-symbols-outlined" aria-hidden="true">person</span>
         <input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}"
           autocomplete="username" placeholder="Username (3–32 letters or digits)" aria-label="Username"></label>
@@ -169,6 +180,30 @@
       <button class="btn filled" type="submit">Create account</button>
       <p class="small">Have an account? <button id="to-signin" class="link" type="button">Sign in</button></p>
     </form>
+
+    <div id="google-finish" class="stack" hidden>
+      <p class="small">You signed in with Google as <strong id="google-email"></strong>. One more step, only this once:</p>
+      <form id="google-create-form" class="stack">
+        <h3 class="small-h">New here? Pick a username</h3>
+        <label class="field"><span class="material-symbols-outlined" aria-hidden="true">person</span>
+          <input id="google-username" name="username" required minlength="3" maxlength="32"
+            pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" autocomplete="username"
+            placeholder="Username (3–32 letters or digits)" aria-label="Username"></label>
+        <label class="field"><span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+          <input name="invite" required autocomplete="off" placeholder="Invite code" aria-label="Invite code"></label>
+        <button class="btn filled" type="submit">Create account</button>
+      </form>
+      <form id="google-link-form" class="stack">
+        <h3 class="small-h">Already have an account? Connect it</h3>
+        <p class="small">Sign in with your password once; after that, Continue with Google is enough.</p>
+        <label class="field"><span class="material-symbols-outlined" aria-hidden="true">person</span>
+          <input name="username" required autocomplete="username" placeholder="Username" aria-label="Username"></label>
+        <label class="field"><span class="material-symbols-outlined" aria-hidden="true">key</span>
+          <input name="password" type="password" required autocomplete="current-password" placeholder="Password"
+            aria-label="Password"></label>
+        <button class="btn tonal" type="submit">Connect account</button>
+      </form>
+    </div>
 
     <div id="signed-in" class="stack" hidden>
       <p>Signed in as <strong id="signed-in-name"></strong>. Your list, stores and theme are saved to this account.</p>

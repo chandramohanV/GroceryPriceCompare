@@ -8,6 +8,7 @@ window.userState = (() => {
   const LOCAL_KEY = "grocery-user-state";
   const LEGACY_LANG_KEY = "lang"; // where app.js used to keep the language choice
   const API = "/api/account";
+  const GOOGLE_FINISH = "/api/auth/google/finish";
   const SAVE_DELAY_MS = 600; // batch quick changes (ticking several items) into one save
   const THEMES = ["auto", "light", "dark"];
 
@@ -39,8 +40,8 @@ window.userState = (() => {
   }
 
   // ---------- server ----------
-  async function request(path, options = {}) {
-    const resp = await fetch(API + path, {
+  async function call(url, options = {}) {
+    const resp = await fetch(url, {
       ...options,
       headers: options.body ? { "Content-Type": "application/json" } : {},
       credentials: "same-origin",
@@ -49,6 +50,8 @@ window.userState = (() => {
     if (!resp.ok) throw new Error(body.message || `The server answered HTTP ${resp.status}.`);
     return body;
   }
+
+  const request = (path, options) => call(API + path, options);
 
   function saveToAccount() {
     clearTimeout(saveTimer);
@@ -111,6 +114,16 @@ window.userState = (() => {
     adoptAccount(created, { prefs: {}, list: [] });
   }
 
+  // After a first Google sign-in: the Google email and a suggested username for the finish form.
+  const googleSignUpInfo = () => call(GOOGLE_FINISH);
+
+  /** Finishes a first Google sign-in: { mode: "create", username, invite } or { mode: "link", username, password }. */
+  async function finishGoogle(fields) {
+    const { username: signedIn } = await call(GOOGLE_FINISH, { method: "POST", body: JSON.stringify(fields) });
+    const { data: saved } = await request("/data");
+    adoptAccount(signedIn, saved);
+  }
+
   async function signOut() {
     clearTimeout(saveTimer);
     await request("/logout", { method: "POST" }).catch(() => { /* the cookie expires anyway */ });
@@ -138,7 +151,7 @@ window.userState = (() => {
     get list() { return data.list; },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     setPrefs, addItem, hasItem, removeItem, toggleItem, clearDone,
-    signIn, signUp, signOut, restore,
+    signIn, signUp, signOut, restore, googleSignUpInfo, finishGoogle,
     THEMES,
   };
 })();

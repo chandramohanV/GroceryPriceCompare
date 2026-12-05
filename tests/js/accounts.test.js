@@ -7,20 +7,9 @@ import {
   sessionUser, startSession, userDataProblem, usernameProblem,
 } from "../../lib/accounts.js";
 import { readJson, sessionToken, withSessionCookie } from "../../lib/session.js";
+import { memoryKv } from "./memory-kv.js";
 
 const INVITE = "family-2026";
-
-/** In-memory stand-in for a Cloudflare KV namespace; remembers each key's TTL. */
-function memoryKv() {
-  const values = new Map();
-  const ttls = new Map();
-  return {
-    values, ttls,
-    async get(key) { return values.has(key) ? values.get(key) : null; },
-    async put(key, value, options = {}) { values.set(key, value); ttls.set(key, options.expirationTtl); },
-    async delete(key) { values.delete(key); ttls.delete(key); },
-  };
-}
 
 const signUp = (kv, fields = {}) => createAccount(
   kv, { username: "Sam", password: "correct horse", invite: INVITE, ...fields }, INVITE);
