@@ -34,6 +34,7 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     "Druiven": ("fruit", ["druif", "druiven"]),
     "Aardbeien": ("fruit", ["aardbei", "aardbeien"]),
     "Blauwe bessen": ("fruit", ["blauwe bessen", "blauwebessen", "bosbessen"]),
+    "Rode bessen": ("fruit", ["rode bessen", "rode aalbessen", "aalbessen"]),
     "Frambozen": ("fruit", ["framboos", "frambozen"]),
     "Bramen": ("fruit", ["braam", "bramen"]),
     "Kiwi's": ("fruit", ["kiwi", "kiwis", "kiwi's", "kiwi gold"]),

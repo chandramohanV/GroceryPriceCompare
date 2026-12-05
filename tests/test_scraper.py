@@ -87,6 +87,8 @@ def test_enrich_percent_not_double_counted():
     ("AH Kruimige aardappelen 3 kg", "Aardappels"),
     ("Bio flespompoen", "Pompoen"),
     ("Kiwi gold", "Kiwi's"),
+    ("Rode bessen", "Rode bessen"),                  # Lidl
+    ("Rode bessen jam", None),
     ("AH Cherrytomaten", "Tomaten"),
     ("Appelsap", None),
     ("AH Appeltaart", None),
@@ -495,6 +497,7 @@ def test_upload_rejects_page_without_offers():
     ("AH Kruimige aardappelen 3 kg", "AH Floury potatoes 3 kg"),
     ("BIO RODE UIEN", "ORGANIC RED ONIONS"),
     ("Blauwe bessen", "Blueberries"),
+    ("Rode bessen", "Red currants"),
     ("Zak 1,5 kilo", "Bag 1.5 kilo"),
     ("met Lidl Plus", "with Lidl Plus"),
     ("1+1 gratis", "1+1 free"),
