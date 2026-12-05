@@ -187,6 +187,22 @@ in `.dev.vars`, then `npx wrangler pages dev` (it serves `_site/`, so rebuild
 after changing `site/`). For the shared list, apply the migrations to the local database first:
 `npx wrangler d1 migrations apply grocery-lists --local`.
 
+## Weekly offer check
+
+An offer reaches the site only when `scraper/match.py` recognises its name, so a store's new
+wording ("kakifruit", "Kogelbiefstuk") or a changed offers page can silently drop offers.
+`python -m scraper.audit` scrapes every store without saving and lists, per store, a failing
+scraper and every offer left out: **excluded** (a product word overruled by another word, e.g.
+"aardbeien jam") and **unrecognised** (no product word: either not something the site compares,
+or a name missing from `match.PRODUCTS`). It exits with status 1 when a scraper fails or finds
+nothing; add `--json` for a machine-readable report.
+
+A cloud scheduled task runs it every Wednesday at 10:00 (Amsterdam), when every store shows its
+new week. It adds missing product words or products to `match.py` and `translate.py` (with a
+test per name in `tests/python/test_scraper.py`), fixes a broken store scraper the same way,
+runs both test suites and pushes to `main`; the next daily refresh puts the offers on the site.
+Manage it at https://claude.ai/code/routines.
+
 ## Adding a store
 
 Write `scraper/stores/<store>.py` with a `LABEL` and a `scrape() -> list[Offer]` function and register it

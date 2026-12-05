@@ -21,7 +21,7 @@ from typing import Optional
 PRODUCTS: dict[str, tuple[str, list[str]]] = {
     # --- fruit ---
     "Appels": ("fruit", ["appel", "appels", "elstar", "jonagold", "jonagored", "goudrenet",
-                          "pink lady", "granny smith", "kanzi", "junami", "braeburn", "gala", "fuji",
+                          "appeltjes", "pink lady", "granny smith", "kanzi", "junami", "braeburn", "gala", "fuji",
                           "evelina", "tasty red", "red prince", "rode boskoop"]),
     "Peren": ("fruit", ["peer", "peren", "conference", "doyenne", "gieser wildeman", "stoofperen"]),
     "Bananen": ("fruit", ["banaan", "bananen"]),
@@ -42,7 +42,7 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     "Ananas": ("fruit", ["ananas"]),
     "Meloen": ("fruit", ["meloen", "meloenen", "watermeloen", "galiameloen", "cantaloupe"]),
     "Avocado": ("fruit", ["avocado", "avocado's", "avocados"]),
-    "Granaatappel": ("fruit", ["granaatappel", "granaatappels"]),
+    "Granaatappel": ("fruit", ["granaatappel", "granaatappels", "granaatappelpitjes"]),
     "Perziken & nectarines": ("fruit", ["perzik", "perziken", "nectarine", "nectarines", "nectarijn", "nectarijnen"]),
     "Pruimen": ("fruit", ["pruim", "pruimen"]),
     "Kersen": ("fruit", ["kers", "kersen"]),
@@ -51,14 +51,15 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     # --- groente ---
     "Zoete aardappels": ("groente", ["zoete aardappel", "zoete aardappels", "zoete aardappelen", "bataat"]),
     "Aardappels": ("groente", ["aardappel", "aardappels", "aardappelen", "krieltjes", "kruimige aardappelen"]),
-    "Tomaten": ("groente", ["tomaat", "tomaten", "cherrytomaten", "snoeptomaten", "trostomaten", "romatomaten"]),
+    "Tomaten": ("groente", ["tomaat", "tomaten", "cherrytomaten", "snoeptomaten", "trostomaten", "romatomaten",
+                           "snacktomaten", "tomaatjes", "tomatenmix"]),
     "Komkommer": ("groente", ["komkommer", "komkommers", "minikomkommers"]),
-    "Paprika": ("groente", ["paprika", "paprika's", "paprikas", "puntpaprika", "puntpaprika's"]),
+    "Paprika": ("groente", ["paprika", "paprika's", "paprikas", "puntpaprika", "puntpaprika's", "paprikamix"]),
     "Uien": ("groente", ["ui", "uien", "rode uien", "sjalot", "sjalotten", "bosui"]),
     "Knoflook": ("groente", ["knoflook"]),
     "Wortels": ("groente", ["wortel", "wortels", "wortelen", "winterpeen", "peen", "bospeen", "worteltjes"]),
     "Broccoli": ("groente", ["broccoli", "broccolini"]),
-    "Bloemkool": ("groente", ["bloemkool"]),
+    "Bloemkool": ("groente", ["bloemkool", "bloemkoolroosjes"]),
     "Spruiten": ("groente", ["spruiten", "spruitjes"]),
     "Boerenkool": ("groente", ["boerenkool"]),
     "Rode kool": ("groente", ["rode kool", "rodekool"]),
@@ -67,10 +68,12 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     "Prei": ("groente", ["prei"]),
     "Courgette": ("groente", ["courgette", "courgettes"]),
     "Aubergine": ("groente", ["aubergine", "aubergines"]),
-    "Champignons": ("groente", ["champignon", "champignons", "kastanjechampignons", "paddenstoelen"]),
+    "Champignons": ("groente", ["champignon", "champignons", "kastanjechampignons", "paddenstoelen",
+                                    "oesterzwammen"]),
     "Pompoen": ("groente", ["pompoen", "flespompoen", "butternut", "hokkaido"]),
     "Sla": ("groente", ["sla", "ijsbergsla", "kropsla", "rucola", "veldsla", "romaine", "little gem", "slamix"]),
     "Spinazie": ("groente", ["spinazie"]),
+    "Andijvie": ("groente", ["andijvie"]),
     "Sperziebonen": ("groente", ["sperziebonen", "boontjes", "snijbonen", "haricots verts"]),
     "Asperges": ("groente", ["asperge", "asperges"]),
     "Mais": ("groente", ["maiskolf", "maiskolven", "suikermais"]),
@@ -84,34 +87,40 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     "Gehakt": ("vlees", ["gehakt", "rundergehakt", "varkensgehakt", "half om half gehakt",
                          "kipgehakt", "gehaktballen", "slavink", "slavinken"]),
     "Kipfilet": ("vlees", ["kipfilet", "kipfilets", "kippenfilet", "kipfiletreepjes", "kipreepjes",
-                           "kipschnitzel", "kipschnitzels"]),
+                           "kipschnitzel", "kipschnitzels", "kipfilethaasjes", "kipfiletblokjes"]),
     "Kippendijen": ("vlees", ["kipdij", "kipdijen", "kipdijfilet", "kippendijen", "dijfilet"]),
     "Kippenpoten": ("vlees", ["kippenpoten", "kippenbouten", "drumsticks", "kipdrumsticks",
                               "kipkluifjes", "scharrelkipkluifjes", "kippenvleugels", "kipvleugels"]),
     "Hele kip": ("vlees", ["hele kip", "braadkip"]),
     "Rundvlees": ("vlees", ["rundvlees", "biefstuk", "biefstukken", "entrecote", "ribeye",
                             "ossenhaas", "sukade", "riblappen", "runderlappen", "stoofvlees",
-                            "rosbief", "tartaar", "tartaartjes"]),
+                            "rosbief", "tartaar", "tartaartjes",
+                             "kogelbiefstuk", "sukadelappen", "stoofvleesblokjes"]),
     "Varkensvlees": ("vlees", ["varkensvlees", "varkenshaas", "varkensfilet", "karbonade",
                                "karbonades", "speklappen", "hamlappen", "procureur",
-                               "varkenshaasjes", "schnitzel", "schnitzels", "spareribs"]),
-    "Spek": ("vlees", ["spek", "spekjes", "spekblokjes", "spekreepjes", "ontbijtspek", "bacon"]),
+                               "varkenshaasjes", "schnitzel", "schnitzels", "spareribs",
+                                  "varkensfiletlapjes", "schouderkarbonade"]),
+    "Spek": ("vlees", ["spek", "spekjes", "spekblokjes", "spekreepjes", "ontbijtspek", "bacon", "katenspek"]),
     "Worst": ("vlees", ["worst", "worstjes", "rookworst", "braadworst", "braadworstjes",
-                        "knakworst", "knakworstjes", "chipolata", "saucijzen"]),
+                        "knakworst", "knakworstjes", "chipolata", "saucijzen",
+                        "worsten", "knakworsten", "braadworsten", "kiprookworst"]),
     "Vleeswaren": ("vlees", ["vleeswaren", "ham", "achterham", "beenham", "schouderham", "salami",
                              "filet americain", "cervelaat", "boterhamworst", "leverworst",
-                             "fricandeau", "rookvlees", "pastrami"]),
+                             "fricandeau", "rookvlees", "pastrami", "yorkham", "serranoham", "serrano",
+                             "ossenworst", "grillworst", "goudsalami"]),
     "Hamburgers": ("vlees", ["hamburger", "hamburgers", "runderburger", "runderburgers"]),
+    "Shoarma": ("vlees", ["shoarma", "kip shoarma", "kipshoarma", "scharrelkipshoarma"]),
     "Lamsvlees": ("vlees", ["lamsvlees", "lamsrack", "lamsrackjes", "lamskoteletten", "lamsbout"]),
     # --- vis ---
     "Zalm": ("vis", ["zalm", "zalmfilet", "zalmfilets", "zalmmoten", "gerookte zalm", "zalmsnippers"]),
     "Kabeljauw": ("vis", ["kabeljauw", "kabeljauwfilet", "kabeljauwfilets", "kabeljauwburgers",
                           "skrei"]),
     "Witvis": ("vis", ["witvis", "witvisfilet", "koolvis", "koolvisfilet", "pangasius", "tilapia",
-                       "schol", "scholfilet", "wijting", "heek", "pollak", "tongfilet"]),
+                       "schol", "scholfilet", "wijting", "heek", "pollak", "tongfilet",
+                       "pangasiusfilet", "pangasiusfilets"]),
     "Garnalen": ("vis", ["garnalen", "garnaal", "noordzeegarnalen", "gamba", "gambas", "gamba's",
-                         "scampi", "scampi's"]),
-    "Tonijn": ("vis", ["tonijn", "tonijnsteak", "tonijnsteaks", "tonijnstukken"]),
+                         "scampi", "scampi's", "tijgergarnalen"]),
+    "Tonijn": ("vis", ["tonijn", "tonijnsteak", "tonijnsteaks", "tonijnstukken", "tonijnfilet"]),
     "Haring & makreel": ("vis", ["haring", "haringen", "maatjes", "maatjesharing", "zure haring",
                                  "rolmops", "makreel", "makreelfilet"]),
     "Vissticks": ("vis", ["vissticks", "visstick", "lekkerbekje", "lekkerbekjes", "kibbeling",
@@ -127,7 +136,8 @@ PRODUCTS: dict[str, tuple[str, list[str]]] = {
     "Kaas": ("zuivel", ["kaas", "goudse kaas", "goudse", "jong belegen", "belegen", "extra belegen",
                         "oude kaas", "gouda", "kaasplakken", "geraspte kaas", "mozzarella",
                         "burrata", "brie", "camembert", "feta", "parmezaan", "parmigiano", "mascarpone", "cheddar",
-                        "geitenkaas", "leerdammer", "old amsterdam", "roomkaas", "smeerkaas"]),
+                        "geitenkaas", "leerdammer", "old amsterdam", "roomkaas", "smeerkaas",
+                        "roombrie", "ovencamembert", "gruyere", "milner", "philadelphia"]),
     "Boter": ("zuivel", ["boter", "roomboter", "grasboter", "halvarine", "margarine"]),
     "Room": ("zuivel", ["room", "slagroom", "kookroom", "zure room", "creme fraiche"]),
     "Eieren": ("zuivel", ["ei", "eieren", "scharreleieren", "vrije uitloop eieren", "kippeneieren",
@@ -180,6 +190,9 @@ EXCLUDE_ALWAYS = {
     "conifeer", "zaad", "zaden", "pencee", "hondenvoer", "kattenvoer", "hond", "honden",
     "kat", "katten", "spray", "reiniger", "bowl", "staaf", "bollen",
 }
+# Produce whose name contains an exclusion word without being that thing: snack tomatoes and
+# snack vegetables are "snoep" (sweets) only in name.
+_NOT_EXCLUSIONS = {"snoeptomaten", "snoeptomaatjes", "snoepgroente", "snoepgroenten"}
 _EXCLUDE_PRODUCE = {
     "sap", "jam", "smoothie", "siroop", "moes", "compote", "yoghurt", "kwark", "ijs", "drank",
     "limonade", "thee", "bier", "wijn", "gedroogd", "gedroogde", "chutney", "kaas", "frites",
@@ -225,6 +238,11 @@ def _mentions(normalized_name: str, words) -> bool:
     return any(w in token for token in normalized_name.split() for w in long_words)
 
 
+def _without_safe_compounds(normalized_name: str) -> str:
+    kept = [token for token in normalized_name.split() if token not in _NOT_EXCLUSIONS]
+    return " " + " ".join(kept) + " "
+
+
 def _fresh_product(normalized_name: str) -> Optional[str]:
     return next((canon for phrase, canon in _PHRASES if phrase in normalized_name), None)
 
@@ -234,7 +252,7 @@ def _classify_fresh(n: str) -> Optional[tuple[str, str]]:
     if product is None:
         return None
     category = PRODUCTS[product][0]
-    if _mentions(n, EXCLUDE_ALWAYS | EXCLUDE_BY_CATEGORY[category]):
+    if _mentions(_without_safe_compounds(n), EXCLUDE_ALWAYS | EXCLUDE_BY_CATEGORY[category]):
         return None
     return product, category
 
@@ -258,6 +276,15 @@ def classify(name: str, is_frozen: bool = False) -> Optional[tuple[str, str]]:
     """
     n = _norm(name)
     return _classify_frozen(n) if is_frozen or _mentions(n, {FROZEN}) else _classify_fresh(n)
+
+
+def drop_reason(name: str, is_frozen: bool = False) -> Optional[str]:
+    """Why classify() leaves a name out: None when it is kept, "excluded" when a product word is
+    overruled by a word saying it's something else ("aardbeien jam"), "unrecognised" when no product
+    word is found at all (bread, or a product name missing from PRODUCTS)."""
+    if classify(name, is_frozen):
+        return None
+    return "excluded" if _fresh_product(_norm(name)) else "unrecognised"
 
 
 def variety(name: str, product: str) -> Optional[str]:
