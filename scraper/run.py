@@ -17,7 +17,7 @@ from functools import partial
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import ah, ah_api, aldi, dirk, jumbo, lidl
+from .stores import ah, ah_api, aldi, dirk, jumbo, lidl
 from .models import Offer
 from .pipeline import build_payload, offers_from_payload, prepare, still_valid
 from .weeks import split_by_week

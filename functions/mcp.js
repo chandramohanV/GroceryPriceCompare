@@ -3,7 +3,7 @@
 //
 // POST one JSON-RPC message; the reply is JSON (no streaming or sessions). No login: the offers are public.
 // Bindings (see wrangler.toml): OFFERS is the KV namespace functions/api/offers.js saves to; ASSETS serves data/.
-import { PARSE_ERROR, errorResponse, handleMessage } from "../lib/mcp.js";
+import { errorResponse, handleMessage, PARSE_ERROR } from "../lib/offers/mcp.js";
 
 const KV_KEY_BY_WEEK = { this: "offers", next: "offers-next" };
 const STATIC_FILE_BY_WEEK = { this: "/data/offers.json", next: "/data/offers-next.json" };

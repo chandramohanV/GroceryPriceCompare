@@ -12,8 +12,8 @@ import re
 import sys
 from typing import Optional
 
-from .models import Offer
-from .web import fetch_page
+from ..models import Offer
+from ..web import fetch_page
 
 LABEL = "Aldi"
 BASE = "https://www.aldi.nl"
@@ -52,7 +52,7 @@ def products_from_html(page: str) -> list[dict]:
         return list(response["algoliaDataMap"].values())
     except (KeyError, TypeError, ValueError, StopIteration) as e:
         raise AldiPageChanged(f"Aldi offers data has an unexpected shape ({e!r}); "
-                              "update scraper/aldi.py") from e
+                              "update scraper/stores/aldi.py") from e
 
 
 def _is_frozen(item: dict) -> bool:

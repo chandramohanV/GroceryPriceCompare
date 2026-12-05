@@ -1,13 +1,13 @@
-// Tests for lib/lists.js (shared household lists), run with `npm test` against SQLite with the real migrations.
+// Tests for lib/lists/lists.js (shared household lists), run with `npm test` against SQLite with the real migrations.
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
-import { createAccount } from "../../lib/accounts.js";
+import { createAccount } from "../../lib/accounts/accounts.js";
 import {
   answerInvitation, applyChanges, invite, listStamp, listState, removeFromList,
-} from "../../lib/lists.js";
-import { memoryD1 } from "./memory-d1.js";
-import { memoryKv } from "./memory-kv.js";
+} from "../../lib/lists/lists.js";
+import { memoryD1 } from "./helpers/memory-d1.js";
+import { memoryKv } from "./helpers/memory-kv.js";
 
 const INVITE = "family-2026";
 const milk = { id: "own:1", text: "Milk", done: false };

@@ -12,8 +12,8 @@ from datetime import datetime
 from typing import Iterable, Optional
 from zoneinfo import ZoneInfo
 
-from .models import Offer
-from .web import fetch_page
+from ..models import Offer
+from ..web import fetch_page
 
 LABEL = "Lidl"
 OFFERS_URL = "https://www.lidl.nl/c/store/aanbiedingen/a10008785"

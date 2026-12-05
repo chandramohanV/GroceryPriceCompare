@@ -1,11 +1,11 @@
-// Tests for lib/google-auth.js (Sign in with Google), run with `npm test`.
+// Tests for lib/accounts/google-auth.js (Sign in with Google), run with `npm test`.
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
 import {
   callbackUrl, identityFromCallback, identityFromIdToken, isConfigured, OUTCOMES, startLogin,
-} from "../../lib/google-auth.js";
-import { memoryKv } from "./memory-kv.js";
+} from "../../lib/accounts/google-auth.js";
+import { memoryKv } from "./helpers/memory-kv.js";
 
 const CLIENT_ID = "123-abc.apps.googleusercontent.com";
 const REDIRECT_URI = "https://grocerypricecompare.pages.dev/api/auth/google/callback";

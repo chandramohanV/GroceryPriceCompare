@@ -1,8 +1,8 @@
-// Tests for lib/offers.js (upload shape checks), run with `npm test`.
+// Tests for lib/offers/offers.js (upload shape checks), run with `npm test`.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { MAX_UPLOAD_BYTES, isOffersPayload, readUpload } from "../../lib/offers.js";
+import { isOffersPayload, MAX_UPLOAD_BYTES, readUpload } from "../../lib/offers/offers.js";
 
 const PAYLOAD = Object.freeze({ generated_at: "2026-11-22T05:00:00+00:00", stores: {}, offers: [], comparisons: [] });
 

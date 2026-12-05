@@ -6,7 +6,8 @@
 //
 // Needs the GITHUB_TOKEN secret: a fine-grained token for this repository
 // with "Actions: read and write". GITHUB_REPO and WORKFLOW come from wrangler.toml.
-import { hasUploadPassword, reply } from "../../lib/password.js";
+import { reply } from "../../lib/http.js";
+import { hasUploadPassword } from "../../lib/upload-password.js";
 
 const GITHUB_API = "https://api.github.com";
 const BRANCH = "main";

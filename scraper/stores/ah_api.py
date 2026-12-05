@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from .models import Offer
-from .normalize import parse_quantity
+from ..models import Offer
+from ..normalize import parse_quantity
 
 API = "https://api.ah.nl"
 TOKEN_PATH = "/mobile-auth/v1/auth/token/anonymous"
@@ -128,7 +128,7 @@ def _anonymous_token(client) -> str:
     resp.raise_for_status()
     token = resp.json().get("access_token")
     if not token:
-        raise AHApiChanged("AH's token answer has no access_token; update scraper/ah_api.py")
+        raise AHApiChanged("AH's token answer has no access_token; update scraper/stores/ah_api.py")
     return token
 
 
@@ -141,7 +141,7 @@ def _search_page(client, token: str, page: int) -> Optional[dict]:
     resp.raise_for_status()
     body = resp.json()
     if not isinstance(body.get("products"), list) or "page" not in body:
-        raise AHApiChanged("AH's search answer has no products/page; update scraper/ah_api.py")
+        raise AHApiChanged("AH's search answer has no products/page; update scraper/stores/ah_api.py")
     return body
 
 

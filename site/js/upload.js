@@ -16,9 +16,9 @@
   // The modules scraper/upload.py needs; lidl.py and run.py do network and file I/O.
   const BROWSER_MODULES = [
     "__init__.py", "models.py", "match.py", "normalize.py", "translate.py",
-    "pipeline.py", "ah.py", "upload.py",
+    "pipeline.py", "upload.py", "stores/__init__.py", "stores/ah.py",
   ];
-  const CARD_EXTRACTOR = "ah_cards.js";
+  const CARD_EXTRACTOR = "stores/ah_cards.js";
   // Per week: the scraper/upload.py function that merges the page in, where it is saved, the message.
   const UPLOAD_WEEKS = {
     this: {
@@ -72,9 +72,10 @@
   async function startPyodide() {
     await loadScript(PYODIDE_URL + "pyodide.js");
     const pyodide = await window.loadPyodide({ indexURL: PYODIDE_URL });
-    pyodide.FS.mkdirTree(PYODIDE_HOME);
     for (const name of BROWSER_MODULES) {
-      pyodide.FS.writeFile(PYODIDE_HOME + name, await fetchScraperFile(name));
+      const path = PYODIDE_HOME + name;
+      pyodide.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+      pyodide.FS.writeFile(path, await fetchScraperFile(name));
     }
     return pyodide;
   }

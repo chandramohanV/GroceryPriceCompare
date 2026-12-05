@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BROWSER_SOURCES = ("*.py", "*.js")  # site/upload.js picks the modules it needs
+BROWSER_SOURCES = ("*.py", "*.js")  # site/js/upload.js picks the modules it needs
 DATA_FILES = ("offers.json", "offers-next.json")
 
 
@@ -28,8 +28,10 @@ def build(out_dir: Path) -> None:
     scraper_out = out_dir / "py" / "scraper"
     scraper_out.mkdir(parents=True)
     for pattern in BROWSER_SOURCES:
-        for source in (ROOT / "scraper").glob(pattern):
-            shutil.copy2(source, scraper_out / source.name)
+        for source in (ROOT / "scraper").rglob(pattern):
+            target = scraper_out / source.relative_to(ROOT / "scraper")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
 
 
 if __name__ == "__main__":

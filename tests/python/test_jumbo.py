@@ -1,8 +1,8 @@
-"""Tests for the Jumbo offers scraper (scraper/jumbo.py)."""
+"""Tests for the Jumbo offers scraper (scraper/stores/jumbo.py)."""
 import pytest
 
 from nuxt_page import nuxt_page
-from scraper import jumbo
+from scraper.stores import jumbo
 from scraper.models import Offer
 from scraper.normalize import enrich
 
@@ -122,7 +122,7 @@ def test_scrape_downloads_offers_page_with_jumbos_user_agent(monkeypatch):
     {"data": {"nuTab": {"activeTab": {"runtimes": {"active": True}}}}},
 ])
 def test_unexpected_page_shape_is_reported(state):
-    with pytest.raises(jumbo.JumboPageChanged, match="update scraper/jumbo.py"):
+    with pytest.raises(jumbo.JumboPageChanged, match="update scraper/stores/jumbo.py"):
         jumbo.parse_html(nuxt_page(state))
 
 

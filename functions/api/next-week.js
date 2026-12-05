@@ -7,7 +7,8 @@
 // here. Remove this file and LEGACY_HELD_PATH in publish.py once GET answers 404.
 //
 // Bindings (see wrangler.toml): OFFERS is a KV namespace, UPLOAD_PASSWORD a secret.
-import { hasUploadPassword, reply } from "../../lib/password.js";
+import { reply } from "../../lib/http.js";
+import { hasUploadPassword } from "../../lib/upload-password.js";
 
 const HELD_KEY = "next-week";
 

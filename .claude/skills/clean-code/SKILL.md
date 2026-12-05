@@ -44,7 +44,7 @@ Keep each module to its job; don't leak concerns across the boundary:
 | `scraper/normalize.py` | Quantities, deals, effective/unit price | Do I/O or know about stores |
 | `scraper/models.py` | The `Offer` data shape | Contain scraping logic |
 | `scraper/run.py` | Orchestration, comparison, writing JSON | Contain store-specific parsing |
-| `site/app.js` | Loading `offers.json` and rendering | Re-implement price normalisation |
+| `site/js/app.js` | Loading `offers.json` and rendering | Re-implement price normalisation |
 
 - Pure functions (parsing, matching, normalising, comparing) stay free of network, filesystem,
   clock and randomness, so they are trivially testable.
@@ -113,7 +113,7 @@ Keep each module to its job; don't leak concerns across the boundary:
 - Every behaviour change in `scraper/` comes with a test in `tests/`; every bug fix gets a test
   that would have caught it.
 - Prefer `pytest.mark.parametrize` tables for parsers (follow `test_parse_quantity`).
-- Tests use fixtures in `tests/fixtures/`, never the live network.
+- Tests use fixtures in `tests/python/fixtures/`, never the live network.
 - Test names describe behaviour: `test_two_for_price_deal_halves_unit_price`.
 - Run `python -m pytest -q` before declaring a change done and report the result.
 

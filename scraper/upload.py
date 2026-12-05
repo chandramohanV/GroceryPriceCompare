@@ -11,7 +11,7 @@ import json
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from . import ah
+from .stores import ah
 from .models import Offer
 from .pipeline import replace_store_offers
 

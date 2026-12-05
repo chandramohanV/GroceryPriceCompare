@@ -18,7 +18,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
 
-from .models import Offer
+from ..models import Offer
 
 LABEL = "Albert Heijn"
 BASE = "https://www.ah.nl"

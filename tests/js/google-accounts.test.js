@@ -1,12 +1,11 @@
-// Tests for the Google side of lib/accounts.js (accounts linked to a Google identity), run with `npm test`.
+// Tests for the Google side of lib/accounts/accounts.js (accounts linked to a Google identity), run with `npm test`.
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
 import {
-  checkLogin, createAccount, createGoogleAccount, googleAccount, heldGoogleIdentity, holdGoogleIdentity,
-  linkGoogleAccount, releaseGoogleIdentity, suggestUsername,
-} from "../../lib/accounts.js";
-import { memoryKv } from "./memory-kv.js";
+  checkLogin, createAccount, createGoogleAccount, googleAccount, heldGoogleIdentity, holdGoogleIdentity, linkGoogleAccount, releaseGoogleIdentity, suggestUsername,
+} from "../../lib/accounts/accounts.js";
+import { memoryKv } from "./helpers/memory-kv.js";
 
 const INVITE = "family-2026";
 const SAM = { sub: "1098765", email: "sam@example.com" };

@@ -10,14 +10,14 @@ compatibility_date = "2025-06-01"
 binding = "OFFERS"
 id = "087e2b6d30404fb481d3af23da482d68"
 
-# Accounts, sessions and preferences (functions/api/account/, lib/accounts.js).
+# Accounts, sessions and preferences (functions/api/account/, lib/accounts/accounts.js).
 # Sign-up needs the INVITE_CODE secret: `npx wrangler pages secret put INVITE_CODE`.
 # Sign in with Google (functions/api/auth/google/) needs the GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET secrets.
 [[kv_namespaces]]
 binding = "USERS"
 id = "f6c08f9945f34d4aa605b2b0178f2ae6"
 
-# Shared grocery lists (lib/lists.js, functions/api/list/). Apply new migrations with
+# Shared grocery lists (lib/lists/lists.js, functions/api/list/). Apply new migrations with
 # `npx wrangler d1 migrations apply grocery-lists --remote`.
 [[d1_databases]]
 binding = "LISTS"

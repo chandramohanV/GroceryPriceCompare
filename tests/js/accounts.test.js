@@ -1,13 +1,13 @@
-// Tests for lib/accounts.js and lib/session.js, run with `npm test` (Node's built-in runner).
+// Tests for lib/accounts/ and lib/http.js, run with `npm test` (Node's built-in runner).
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
 import {
-  checkLogin, createAccount, endSession, listItemProblem, loadUserData, passwordProblem, saveUserData,
-  sessionUser, startSession, takeSavedList, userDataProblem, usernameProblem,
-} from "../../lib/accounts.js";
-import { readJson, sessionToken, withSessionCookie } from "../../lib/session.js";
-import { memoryKv } from "./memory-kv.js";
+  checkLogin, createAccount, endSession, listItemProblem, loadUserData, passwordProblem, saveUserData, sessionUser, startSession, takeSavedList, userDataProblem, usernameProblem,
+} from "../../lib/accounts/accounts.js";
+import { sessionToken, withSessionCookie } from "../../lib/accounts/session.js";
+import { readJson } from "../../lib/http.js";
+import { memoryKv } from "./helpers/memory-kv.js";
 
 const INVITE = "family-2026";
 

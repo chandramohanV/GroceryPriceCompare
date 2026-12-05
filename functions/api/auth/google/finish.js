@@ -4,10 +4,10 @@
 // Bindings: USERS (KV), INVITE_CODE (secret).
 import {
   createGoogleAccount, heldGoogleIdentity, linkGoogleAccount, releaseGoogleIdentity, startSession, suggestUsername,
-} from "../../../../lib/accounts.js";
-import { COOKIE_PATH, PENDING_COOKIE } from "../../../../lib/google-auth.js";
-import { reply } from "../../../../lib/password.js";
-import { cookie, json, readJson, withCookie, withSessionCookie } from "../../../../lib/session.js";
+} from "../../../../lib/accounts/accounts.js";
+import { COOKIE_PATH, PENDING_COOKIE } from "../../../../lib/accounts/google-auth.js";
+import { withSessionCookie } from "../../../../lib/accounts/session.js";
+import { cookie, json, readJson, reply, withCookie } from "../../../../lib/http.js";
 
 const EXPIRED = "Your Google sign-in has expired. Press Continue with Google again.";
 

@@ -4,7 +4,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from scraper import ah, publish, upload, weeks
+from scraper import publish, upload, weeks
+from scraper.stores import ah
 from scraper.models import Offer
 from scraper.pipeline import build_payload, prepare
 

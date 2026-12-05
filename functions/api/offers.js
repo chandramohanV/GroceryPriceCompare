@@ -5,8 +5,9 @@
 //      the site's AH upload form and by the daily refresh (scraper/publish.py).
 //
 // Bindings (see wrangler.toml): OFFERS is a KV namespace, UPLOAD_PASSWORD a secret.
-import { isOffersPayload, readUpload } from "../../lib/offers.js";
-import { hasUploadPassword, reply } from "../../lib/password.js";
+import { reply } from "../../lib/http.js";
+import { isOffersPayload, readUpload } from "../../lib/offers/offers.js";
+import { hasUploadPassword } from "../../lib/upload-password.js";
 
 const KEY_BY_WEEK = { this: "offers", next: "offers-next" };
 

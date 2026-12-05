@@ -11,9 +11,9 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .devalue import payload_from_html
-from .models import Offer
-from .web import fetch_page
+from ..devalue import payload_from_html
+from ..models import Offer
+from ..web import fetch_page
 
 LABEL = "Dirk"
 BASE = "https://www.dirk.nl"
@@ -33,7 +33,7 @@ def raw_offers(page: str) -> list[dict]:
         offers = [offer for section in sections for offer in section["offers"]]
     except (KeyError, TypeError, ValueError) as e:
         raise DirkPageChanged(f"Dirk offers data has an unexpected shape ({e!r}); "
-                              "update scraper/dirk.py") from e
+                              "update scraper/stores/dirk.py") from e
     unique = {}
     for offer in offers:
         unique.setdefault(offer.get("offerId"), offer)

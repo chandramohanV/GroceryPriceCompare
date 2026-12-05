@@ -1,10 +1,10 @@
-// Tests for the MCP server: the protocol (lib/mcp.js) and the Pages Function wiring (functions/mcp.js), run with `npm test`.
+// Tests for the MCP server: the protocol (lib/offers/mcp.js) and the Pages Function wiring (functions/mcp.js), run with `npm test`.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { onRequest, onRequestPost } from "../../functions/mcp.js";
-import { PROTOCOL_VERSIONS, argumentProblem, handleMessage, listTools } from "../../lib/mcp.js";
-import { PAYLOAD } from "./offers-fixture.js";
+import { argumentProblem, handleMessage, listTools, PROTOCOL_VERSIONS } from "../../lib/offers/mcp.js";
+import { PAYLOAD } from "./helpers/offers-fixture.js";
 
 const thisWeekOnly = async (week) => (week === "this" ? PAYLOAD : null);
 const request = (method, params, id = 1) => ({ jsonrpc: "2.0", id, method, params });

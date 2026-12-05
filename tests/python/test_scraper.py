@@ -5,18 +5,20 @@ from pathlib import Path
 import pytest
 from nuxt_page import devalue_encode, nuxt_page
 
-from scraper import ah, aldi, devalue, dirk, lidl, publish, upload
+from scraper import devalue, publish, upload
 from scraper.match import CATEGORIES, FROZEN, FROZEN_BY_FRESH_CATEGORY, FROZEN_PRODUCTS, PRODUCTS, classify
 from scraper.models import Offer
 from scraper.normalize import deal_factor, enrich, multi_price, parse_quantity
 from scraper.pipeline import (build_payload, compare, prepare, replace_store_offers, store_set_key,
                               verdicts_by_store_set)
 from scraper.run import build_scrapers, run
+from scraper.stores import ah, aldi, dirk, lidl
 from scraper.translate import PRODUCT_NAMES, translate_offer, translate_text
 
-FIXTURE = Path(__file__).parent / "fixtures" / "lidl_sample.html"
-AH_SAVED_PAGE = Path(__file__).parent / "fixtures" / "ah_saved_sample.html"
-ALDI_FIXTURE = Path(__file__).parent / "fixtures" / "aldi_sample.html"
+FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURE = FIXTURES / "lidl_sample.html"
+AH_SAVED_PAGE = FIXTURES / "ah_saved_sample.html"
+ALDI_FIXTURE = FIXTURES / "aldi_sample.html"
 NOW = datetime(2026, 11, 17, 12, 0, tzinfo=timezone.utc)
 
 

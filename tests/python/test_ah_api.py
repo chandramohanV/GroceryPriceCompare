@@ -1,8 +1,8 @@
-"""Tests for AH's bonus offers from the app API (scraper/ah_api.py), with a fake transport instead of AH."""
+"""Tests for AH's bonus offers from the app API (scraper/stores/ah_api.py), with a fake transport instead of AH."""
 import httpx
 import pytest
 
-from scraper import ah_api
+from scraper.stores import ah_api
 from scraper.models import Offer
 from scraper.pipeline import prepare
 

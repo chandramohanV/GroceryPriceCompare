@@ -1,8 +1,8 @@
 // Cloudflare Pages Function at /api/account/data: the signed-in person's grocery list and
 // preferences. GET returns { username, data }; PUT saves { prefs, list }. Binding: USERS (KV).
-import { loadUserData, saveUserData } from "../../../lib/accounts.js";
-import { reply } from "../../../lib/password.js";
-import { currentUser, json, readJson } from "../../../lib/session.js";
+import { loadUserData, saveUserData } from "../../../lib/accounts/accounts.js";
+import { currentUser } from "../../../lib/accounts/session.js";
+import { json, readJson, reply } from "../../../lib/http.js";
 
 const NOT_SIGNED_IN = "Not signed in.";
 

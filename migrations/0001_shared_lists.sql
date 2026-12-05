@@ -1,4 +1,4 @@
--- Shared grocery lists (lib/lists.js): one list per household, its members, open invitations and items.
+-- Shared grocery lists (lib/lists/lists.js): one list per household, its members, open invitations and items.
 CREATE TABLE lists (
   id TEXT PRIMARY KEY,
   owner TEXT NOT NULL,

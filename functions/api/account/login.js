@@ -1,8 +1,8 @@
 // Cloudflare Pages Function at /api/account/login: check the password and start a session.
 // Body: { username, password }. Binding: USERS (KV).
-import { checkLogin, startSession } from "../../../lib/accounts.js";
-import { reply } from "../../../lib/password.js";
-import { json, readJson, withSessionCookie } from "../../../lib/session.js";
+import { checkLogin, startSession } from "../../../lib/accounts/accounts.js";
+import { withSessionCookie } from "../../../lib/accounts/session.js";
+import { json, readJson, reply } from "../../../lib/http.js";
 
 export async function onRequestPost({ request, env }) {
   const input = await readJson(request);

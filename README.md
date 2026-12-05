@@ -124,15 +124,31 @@ One-time setup, already done for `grocerypricecompare.pages.dev`:
 
 ## How it works
 
+```
+scraper/            Python: scrape the stores and build offers.json
+  stores/           one module per supermarket (ah, ah_api, aldi, dirk, jumbo, lidl)
+functions/          Cloudflare Pages Functions; folders map to URLs (/api/..., /mcp)
+lib/                code the Functions share (tested with `npm test`)
+  accounts/         accounts, sessions, Sign in with Google
+  lists/            shared household lists (D1)
+  offers/           offer uploads, queries and the MCP server
+site/               the static website: pages, css/, js/
+migrations/         D1 database schema
+tools/              build_site.py assembles _site/ for deployment
+tests/python/       pytest tests (+ fixtures/)
+tests/js/           Node tests for lib/ (+ helpers/)
+data/               offers.json and its history, from local runs
+```
+
 | File | What it does |
 |---|---|
-| `scraper/lidl.py` | Downloads the Lidl offers page; every product tile has its data as JSON in the HTML. Keeps the food aisles (skips pet food, bakery, sweets). Reads regular and Lidl Plus prices. |
-| `scraper/aldi.py` | Downloads Aldi's this-week and next-week offer pages; the products are JSON in the page's `__NEXT_DATA__` script. Returns both weeks' offers; `weeks.py` sorts them into this week and next week. |
-| `scraper/dirk.py` + `devalue.py` | Downloads Dirk's offers page; the offers are in Nuxt's `__NUXT_DATA__` payload, which `devalue.py` decodes. Pack sizes and pictures come from each offer's products. Dirk's week runs Wednesday–Tuesday. |
-| `scraper/jumbo.py` | Downloads Jumbo's "nu" offers page; every promotion of this week and, from about Sunday, next week ("Vanaf woensdag"), featured and per aisle, is in the `__NUXT_DATA__` payload. Jumbo shows promotions, not shelf prices: the price or deal comes from the tag ("voor 1,00", "2 voor 3,00", "1+1 gratis") and the pack size from the subtitle, so there is no old price. Jumbo's week runs Wednesday–Tuesday. Sends the User-Agent without the repo link, because Jumbo's bot protection stalls requests whose User-Agent contains a URL. |
-| `scraper/ah_api.py` | This week's AH bonus from AH's app API (anonymous token, no account). The search's bonus filter is ignored, so it reads the search's first 3,000 products (as far as its paging goes; bonus products rank high) and keeps in-store bonus products (`NATIONAL`), skipping online-only deals and aisles we never compare. Weight deals ("100 gram voor 1.99") are priced per that weight. Unofficial: AH can change or close it; a failure keeps the AH offers saved earlier. |
+| `scraper/stores/lidl.py` | Downloads the Lidl offers page; every product tile has its data as JSON in the HTML. Keeps the food aisles (skips pet food, bakery, sweets). Reads regular and Lidl Plus prices. |
+| `scraper/stores/aldi.py` | Downloads Aldi's this-week and next-week offer pages; the products are JSON in the page's `__NEXT_DATA__` script. Returns both weeks' offers; `weeks.py` sorts them into this week and next week. |
+| `scraper/stores/dirk.py` + `devalue.py` | Downloads Dirk's offers page; the offers are in Nuxt's `__NUXT_DATA__` payload, which `devalue.py` decodes. Pack sizes and pictures come from each offer's products. Dirk's week runs Wednesday–Tuesday. |
+| `scraper/stores/jumbo.py` | Downloads Jumbo's "nu" offers page; every promotion of this week and, from about Sunday, next week ("Vanaf woensdag"), featured and per aisle, is in the `__NUXT_DATA__` payload. Jumbo shows promotions, not shelf prices: the price or deal comes from the tag ("voor 1,00", "2 voor 3,00", "1+1 gratis") and the pack size from the subtitle, so there is no old price. Jumbo's week runs Wednesday–Tuesday. Sends the User-Agent without the repo link, because Jumbo's bot protection stalls requests whose User-Agent contains a URL. |
+| `scraper/stores/ah_api.py` | This week's AH bonus from AH's app API (anonymous token, no account). The search's bonus filter is ignored, so it reads the search's first 3,000 products (as far as its paging goes; bonus products rank high) and keeps in-store bonus products (`NATIONAL`), skipping online-only deals and aisles we never compare. Weight deals ("100 gram voor 1.99") are priced per that weight. Unofficial: AH can change or close it; a failure keeps the AH offers saved earlier. |
 | `scraper/web.py` | Shared page download (User-Agent, timeout) for the Lidl, Aldi, Dirk and Jumbo scrapers. |
-| `scraper/ah.py` + `ah_cards.js` | Reads AH promotion cards from a saved bonus page (next week's upload; ah.nl refuses scripts). `ah_cards.js` finds the cards and is shared by Playwright and the site's upload form. |
+| `scraper/stores/ah.py` + `ah_cards.js` | Reads AH promotion cards from a saved bonus page (next week's upload; ah.nl refuses scripts). `ah_cards.js` finds the cards and is shared by Playwright and the site's upload form. |
 | `scraper/match.py` | Recognises products in Dutch names ("Jonagold appels" → *Appels*, "Half-om-half gehakt" → *Gehakt*) with whole-word matching, and skips things that only look like them (appeltaart, koffiebroodjes, vegetarisch gehakt…). Frozen food goes by the store's own label (Lidl's and Jumbo's frozen aisle, Aldi's "Diepvries" seal, Dirk's department, AH's frozen section on the bonus page) into frozen groups (fries, snacks, ice cream, pizza, meals, frozen vegetables, fruit, fish, meat), so it is never compared with fresh. |
 | `scraper/normalize.py` | Parses quantities ("2 x 150 g", "Per 500 g", "1 Stk.") and deals ("1+1 gratis", "2e halve prijs", "2 voor 5,00") into an effective price per kg / litre / piece. |
 | `scraper/translate.py` | Translates Dutch names, quantities and deals to English with a built-in glossary. The site shows English by default with a Nederlands toggle. |
@@ -142,8 +158,8 @@ One-time setup, already done for `grocerypricecompare.pages.dev`:
 | `scraper/publish.py` | Daily refresh: moves started offers from next week into this week, scrapes Lidl, Aldi, Dirk, Jumbo and AH, splits them into both weeks and saves both back. A store with nothing for next week keeps its earlier next-week offers (so next week's AH upload stays). |
 | `scraper/run.py` | Local run: scrapes all stores and writes `data/offers.json`, `data/offers-next.json` and `data/history/`. |
 | `functions/api/` | Cloudflare Pages Functions: `offers.js` (read/save this week's offers in KV, next week's with `?week=next`), `run.js` (Run button), `account/` (sign-up, login, logout, saved list), `auth/google/` (Sign in with Google: start, callback, finish), `list/` (the shared list: state, changes, members, invitations; `_middleware.js` checks the sign-in) and `next-week.js` (legacy: next week's AH upload as held before Nov 2026; the daily refresh moves it into next week's offers once). `functions/mcp.js` is the MCP server at `/mcp`. |
-| `lib/` | Code shared by the Functions: `password.js` (update password), `offers.js` (upload shape checks), `accounts.js` (accounts, sessions, saved data, Google-linked accounts; storage passed in so it is testable), `google-auth.js` (the Google sign-in protocol), `lists.js` (shared lists in D1; database passed in), `result.js` (ok/fail results), `session.js` (cookies, redirects, JSON bodies), `mcp.js` (MCP protocol and tools) and `offer-queries.js` (the MCP tools' answers). |
-| `site/` | Static website (plain HTML/CSS/JS, Material Design 3 styling, no build step). `style.css` holds the layout and design tokens; `modern.css`, loaded after it, reskins the site and only overrides styles. `state.js` keeps each person's preferences and list (browser or account), `shared-list.js` syncs a signed-in list with the server, `api.js` makes the API requests, `list.js` the list panel, `share.js` the Share panel, `account.js` the sign-in dialog, `theme.js` the light/dark button. `update.html` is the owner's page with `run.js` (Run now) and `upload.js` (AH bonus upload); `offers-data.js` loads the offers for both pages. |
+| `lib/` | Code shared by the Functions; storage and databases are passed in, so it is tested outside Cloudflare. `http.js` (JSON bodies and answers, cookies, redirects), `result.js` (ok/fail results), `upload-password.js` (the owner's upload password). `accounts/`: `accounts.js` (accounts, preferences, Google-linked accounts), `session.js` (the session cookie), `google-auth.js` (the Google sign-in protocol). `lists/lists.js` (shared lists in D1). `offers/`: `offers.js` (upload shape checks), `mcp.js` (MCP protocol and tools) and `offer-queries.js` (the MCP tools' answers). |
+| `site/` | Static website (plain HTML/CSS/JS, Material Design 3 styling, no build step); the pages are at the top, with `css/` and `js/` beside them. `css/style.css` holds the layout and design tokens; `css/modern.css`, loaded after it, reskins the site and only overrides styles. In `js/`: `state.js` keeps each person's preferences and list (browser or account), `shared-list.js` syncs a signed-in list with the server, `api.js` makes the API requests, `list.js` the list panel, `share.js` the Share panel, `account.js` the sign-in dialog, `theme.js` the light/dark button. `update.html` is the owner's page with `run.js` (Run now) and `upload.js` (AH bonus upload); `offers-data.js` loads the offers for both pages. |
 
 **Comparison rule:** for each product, offers are compared on the effective price per kg (or per
 piece when sold per piece), using the lowest price you can get, including free loyalty programmes.
@@ -173,9 +189,9 @@ after changing `site/`). For the shared list, apply the migrations to the local 
 
 ## Adding a store
 
-Write `scraper/<store>.py` with a `LABEL` and a `scrape() -> list[Offer]` function and register it
+Write `scraper/stores/<store>.py` with a `LABEL` and a `scrape() -> list[Offer]` function and register it
 in `STORES` in `scraper/run.py` (and `DEFAULT_STORES` in `scraper/publish.py` if the daily job
-should scrape it). Add its name to `site/stores.js` and a `--<store>` colour in `site/style.css`.
+should scrape it). Add its name to `site/js/stores.js` and a `--<store>` colour in `site/css/style.css`.
 
 ## Fair use
 

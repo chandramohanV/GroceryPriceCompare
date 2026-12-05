@@ -1,12 +1,11 @@
-// Tests for lib/offer-queries.js (the MCP server's answers), run with `npm test`.
+// Tests for lib/offers/offer-queries.js (the MCP server's answers), run with `npm test`.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
-  QueryError, bestDeals, compareProduct, describeOffer, listProducts, overview, resolveCategory, resolveStores,
-  searchOffers,
-} from "../../lib/offer-queries.js";
-import { PAYLOAD } from "./offers-fixture.js";
+  bestDeals, compareProduct, describeOffer, listProducts, overview, QueryError, resolveCategory, resolveStores, searchOffers,
+} from "../../lib/offers/offer-queries.js";
+import { PAYLOAD } from "./helpers/offers-fixture.js";
 
 const LIMIT = 20;
 

@@ -13,9 +13,9 @@ import html
 import re
 from typing import Iterator, Optional
 
-from .devalue import payload_from_html
-from .models import Offer
-from .web import fetch_page
+from ..devalue import payload_from_html
+from ..models import Offer
+from ..web import fetch_page
 
 LABEL = "Jumbo"
 BASE = "https://www.jumbo.com"
@@ -55,7 +55,7 @@ def _runtimes(page: str) -> list[dict]:
         return runtimes
     except (KeyError, TypeError, ValueError) as e:
         raise JumboPageChanged(f"Jumbo offers data has an unexpected shape ({e!r}); "
-                               "update scraper/jumbo.py") from e
+                               "update scraper/stores/jumbo.py") from e
 
 
 def _promotions_in(section: dict) -> Iterator[dict]:
