@@ -469,3 +469,10 @@ kbd {
   background: var(--md-surface-container-highest); color: var(--md-on-surface); }
 .share-invite p { margin: 0 0 8px; }
 .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Confetti when a shop's items are all ticked (js/confetti.js) ---------- */
+/* A popover in the top layer, above the list dialog: the browser's popover box styles are reset. */
+.confetti {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0;
+  background: transparent; overflow: visible; pointer-events: none;
+}

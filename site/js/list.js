@@ -1,4 +1,5 @@
 // The grocery list panel: offers added from the cards plus your own items, grouped per store.
+// Ticking off the last item of a shop sets off confetti (confetti.js).
 (() => {
   "use strict";
 
@@ -17,14 +18,34 @@
     return e;
   }
 
+  // The heading an item is listed under: its shop's name, or "Any shop".
+  const shopOf = (item) => STORE_NAMES[item.store] || OWN_ITEMS;
+
   function groupByStore(list) {
     const groups = new Map();
     for (const item of list) {
-      const store = STORE_NAMES[item.store] || OWN_ITEMS;
-      if (!groups.has(store)) groups.set(store, []);
-      groups.get(store).push(item);
+      const shop = shopOf(item);
+      if (!groups.has(shop)) groups.set(shop, []);
+      groups.get(shop).push(item);
     }
     return groups;
+  }
+
+  const isShopDone = (list, shop) => list.every((i) => shopOf(i) !== shop || i.done);
+
+  function sayDone(text) {
+    const message = document.getElementById("list-message");
+    message.textContent = text;
+    message.classList.remove("bad");
+  }
+
+  // Confetti in the shop's own colour when its last item is ticked off, from where the tick was.
+  function celebrateIfShopDone(item, from) {
+    const shop = shopOf(item);
+    if (!isShopDone(user.list, shop)) return;
+    const shopColor = STORE_NAMES[item.store] ? `var(--${item.store})` : "var(--md-primary)";
+    window.confetti.burst(from, [shopColor, "var(--md-primary)", "var(--lime, #bef264)", "#f4b400"]);
+    sayDone(shop === OWN_ITEMS ? "Everything for any shop is ticked off." : `Everything from ${shop} is ticked off.`);
   }
 
   function itemRow(item) {
@@ -33,7 +54,11 @@
     const box = el("input");
     box.type = "checkbox";
     box.checked = item.done;
-    box.addEventListener("change", () => user.toggleItem(item.id));
+    box.addEventListener("change", () => {
+      const from = box.getBoundingClientRect(); // ticking redraws the list, so measure first
+      user.toggleItem(item.id);
+      if (box.checked) celebrateIfShopDone(item, from);
+    });
     check.append(box, el("span", "list-text", item.text));
     if (item.detail) check.append(el("span", "small", item.detail));
     li.append(check);
